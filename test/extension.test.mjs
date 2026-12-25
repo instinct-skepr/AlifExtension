@@ -1598,3 +1598,15 @@ test('الإكمال بيجيب أسماء الدوال والأصناف من م
 	assert.equal(byLabel('شكل').kind, api.CompletionItemKind.Class, 'نوع اقتراح الصنف غلط');
 	assert.ok(labels.indexOf('قيمتي') < labels.indexOf('رسم_شكل'), 'اسم الملف مش قبل اسم المشروع');
 });
+
+test('تنسيق أثناء الكتابة بيصلّح السطر عند القوس والنقطتين', () => {
+	const fakeChild = { spawnSync: () => ({ error: null, stdout: 'alif 5.1.0\n' }) };
+	const { log, api } = activate({ child_process: fakeChild });
+	const provider = providerOf(log, 'onTypeFormatting');
+	const document = fakeDocument(api, 'اطبع( س )   \nدالة أ (س) :\n', '/ws/تنسيق.alif');
+	const editsAt = (line, ch) => provider.provideOnTypeFormattingEdits(document, new api.Position(line, 0), ch);
+
+	assert.equal(editsAt(0, ')')[0].newText, 'اطبع(س)', 'القوس مش بينضّف السطر');
+	assert.equal(editsAt(1, ':')[0].newText, 'دالة أ (س):', 'النقطتين مش بينضّفوا السطر');
+	assert.deepEqual(editsAt(0, 'س'), [], 'التنسيق اشتغل على حرف مش من المشغّلات');
+});
