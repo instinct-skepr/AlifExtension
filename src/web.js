@@ -448,7 +448,7 @@ function documentDefinitions(lines) {
 			continue;
 		}
 		const match =
-			/^(?:دالة|صنف)\s+([\p{L}\p{N}_]+)/u.exec(trimmed) || /^([\p{L}\p{N}_]+)\s*=(?!=)/u.exec(trimmed);
+			/^(?:دالة|صنف)\s+([\u0600-\u06FFa-zA-Z0-9_]+)/.exec(trimmed) || /^([\u0600-\u06FFa-zA-Z0-9_]+)\s*=(?!=)/.exec(trimmed);
 		if (!match) {
 			continue;
 		}
@@ -1935,7 +1935,7 @@ function enclosingFunctionOf(lines, line) {
 	const target = Math.min(Math.max(line, 0), lines.length - 1);
 	const baseIndent = indentOf(lines[target] || '');
 	for (let i = target; i >= 0; i--) {
-		const match = /^(\s*)دالة\s+([\p{L}\p{N}_]+)/u.exec(lines[i]);
+		const match = /^(\s*)دالة\s+([\u0600-\u06FFa-zA-Z0-9_]+)/.exec(lines[i]);
 		if (!match) {
 			continue;
 		}
@@ -1968,8 +1968,8 @@ async function textOfUri(uri) {
 	return text;
 }
 
-function isCallSite(maskedLine, occurrence) {
-	return maskedLine.slice(occurrence.end).trimStart().startsWith('(');
+function isCallSite(maskedLine, endCharacter) {
+	return maskedLine.slice(endCharacter).trimStart().startsWith('(');
 }
 
 function registerCallHierarchyProvider() {
@@ -2027,7 +2027,7 @@ function registerCallHierarchyProvider() {
 					if (maskedLine.trimStart().startsWith('دالة ' + item.name)) {
 						continue;
 					}
-					if (!isCallSite(maskedLine, location.range.start)) {
+					if (!isCallSite(maskedLine, location.range.end.character)) {
 						continue;
 					}
 					const host = enclosingFunctionOf(lines, location.range.start.line);
@@ -2069,7 +2069,7 @@ function registerCallHierarchyProvider() {
 				const found = new Map();
 				for (let i = first; i <= last; i++) {
 					const masked = maskCode(lines[i]);
-					const pattern = /([\p{L}\p{N}_]+)\s*\(/gu;
+					const pattern = /([\u0600-\u06FFa-zA-Z0-9_]+)\s*\(/g;
 					let match;
 					while ((match = pattern.exec(masked)) !== null) {
 						const name = match[1];
@@ -2246,7 +2246,7 @@ function indentOf(line) {
 	return line.length - line.trimStart().length;
 }
 
-const IDENTIFIER_PATTERN = /[\p{L}\p{N}_]+/gu;
+const IDENTIFIER_PATTERN = /[\u0600-\u06FFa-zA-Z0-9_]+/g;
 
 function identifiersOf(line) {
 	return line.match(IDENTIFIER_PATTERN) || [];
@@ -2347,7 +2347,7 @@ function duplicateDefinitionDiagnostics(lines, code) {
 	const diagnostics = [];
 	const seen = new Map();
 	for (let i = 0; i < code.length; i++) {
-		const match = /^(?:دالة|صنف)\s+([\p{L}\p{N}_]+)/u.exec(code[i].trimStart());
+		const match = /^(?:دالة|صنف)\s+([\u0600-\u06FFa-zA-Z0-9_]+)/.exec(code[i].trimStart());
 		if (!match) {
 			continue;
 		}
@@ -2366,7 +2366,7 @@ function duplicateDefinitionDiagnostics(lines, code) {
 function argumentCountDiagnostics(lines, code) {
 	const functions = new Map();
 	for (let i = 0; i < code.length; i++) {
-		const match = /^دالة\s+([\p{L}\p{N}_]+)\s*\(/u.exec(code[i].trimStart());
+		const match = /^دالة\s+([\u0600-\u06FFa-zA-Z0-9_]+)\s*\(/.exec(code[i].trimStart());
 		if (!match) {
 			continue;
 		}
@@ -2384,10 +2384,10 @@ function argumentCountDiagnostics(lines, code) {
 		return diagnostics;
 	}
 	for (let i = 0; i < code.length; i++) {
-		if (!code[i].includes('(') || /^(?:دالة|صنف)\s/u.test(lines[i].trimStart())) {
+		if (!code[i].includes('(') || /^(?:دالة|صنف)\s/.test(lines[i].trimStart())) {
 			continue;
 		}
-		const callPattern = /([\p{L}\p{N}_]+)\s*\(/gu;
+		const callPattern = /([\u0600-\u06FFa-zA-Z0-9_]+)\s*\(/g;
 		let found;
 		while ((found = callPattern.exec(code[i])) !== null) {
 			const definition = functions.get(found[1]);
@@ -2516,7 +2516,7 @@ function inlayHintsEnabled() {
 function functionParametersOf(code) {
 	const functions = new Map();
 	for (let i = 0; i < code.length; i++) {
-		const match = /^دالة\s+([\p{L}\p{N}_]+)\s*\(/u.exec(code[i].trimStart());
+		const match = /^دالة\s+([\u0600-\u06FFa-zA-Z0-9_]+)\s*\(/.exec(code[i].trimStart());
 		if (!match) {
 			continue;
 		}
@@ -2605,10 +2605,10 @@ function parameterNameHints(document, range) {
 	const first = range && range.start ? Math.max(0, range.start.line) : 0;
 	const last = range && range.end ? Math.min(code.length - 1, range.end.line) : code.length - 1;
 	for (let i = first; i <= last; i++) {
-		if (!code[i].includes('(') || /^(?:دالة|صنف)\s/u.test(lines[i].trimStart())) {
+		if (!code[i].includes('(') || /^(?:دالة|صنف)\s/.test(lines[i].trimStart())) {
 			continue;
 		}
-		const callPattern = /([\p{L}\p{N}_]+)\s*\(/gu;
+		const callPattern = /([\u0600-\u06FFa-zA-Z0-9_]+)\s*\(/g;
 		let found;
 		while ((found = callPattern.exec(code[i])) !== null) {
 			const params = functions.get(found[1]);
@@ -2620,7 +2620,7 @@ function parameterNameHints(document, range) {
 				continue;
 			}
 			// لو النداء مكتوب بأسماء المعاملات، الترتيب مش هو ترتيب التعريف فمنسيب النداء كله
-			const named = spans.some((span) => /^[\p{L}\p{N}_]+\s*=(?!=)/u.test(lines[i].slice(span.start, span.end)));
+			const named = spans.some((span) => /^[\u0600-\u06FFa-zA-Z0-9_]+\s*=(?!=)/.test(lines[i].slice(span.start, span.end)));
 			if (named) {
 				continue;
 			}
