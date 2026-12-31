@@ -6,6 +6,22 @@
 
 ## [Unreleased]
 
+## [0.8.4] - 2026-12-31
+
+### تغيّر
+
+- التشغيل في المتصفح صار في طرفية حقيقية بدل لوحة المخرجات: البرنامج يقرأ الإدخال الذي تكتبه، وCtrl+C يوقف التشغيل.
+
+### أُضيف
+
+- زر إيقاف في شريط الحالة يظهر طول ما هناك برنامج قيد التشغيل، ويختفي عند انتهائه.
+- أمر «إيقاف التشغيل» في لوحة الأوامر يظهر فقط وقت التشغيل.
+
+### أُصلح
+
+- الحالة العالقة: لو بقي التشغيل مسجّلًا بلا اتصال فعلي، أمر الإيقاف ينظّف الحالة بدل أن يحجب التشغيل حتى إعادة تحميل المحرر.
+- رسالة «هناك برنامج قيد التشغيل بالفعل» صارت تدل على مكان زر الإيقاف.
+
 ## [0.8.2] - 2026-12-28
 
 ### أُضيف
@@ -119,7 +135,8 @@
 
 - نسخة الويب من إضافة الديسكتوب: ملف CommonJS واحد، و`editor.rtlAutoDetect` بدل حقن CSS، ومن غير `child_process`.
 
-[Unreleased]: https://github.com/iskepr/AlifExtension/compare/v0.8.2...HEAD
+[Unreleased]: https://github.com/iskepr/AlifExtension/compare/v0.8.4...HEAD
+[0.8.4]: https://github.com/iskepr/AlifExtension/releases/tag/v0.8.4
 [0.8.2]: https://github.com/iskepr/AlifExtension/releases/tag/v0.8.2
 [0.8.1]: https://github.com/iskepr/AlifExtension/releases/tag/v0.8.1
 [0.8.0]: https://github.com/iskepr/AlifExtension/releases/tag/v0.8.0
